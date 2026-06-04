@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apex Pulse — Live Store Intelligence</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #1a1d27;
+      --accent: #7c3aed;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem;
+    }
+    h1 { font-size: 1.75rem; margin-bottom: 0.25rem; }
+    .subtitle { color: var(--muted); margin-bottom: 2rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid #2d3348;
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+    .label { color: var(--muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .value { font-size: 2rem; font-weight: 700; margin-top: 0.5rem; color: var(--accent); }
+    .status { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.8rem; }
+    .status.live { background: rgba(34, 197, 94, 0.15); color: var(--ok); }
+    #anomalies { list-style: none; }
+    #anomalies li {
+      padding: 0.75rem;
+      border-bottom: 1px solid #2d3348;
+      font-size: 0.95rem;
+    }
+    select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid #2d3348;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Apex Pulse</h1>
+  <p class="subtitle">Live offline store intelligence — updates every 3 seconds</p>
+
+  <select id="storeSelect">
+    <option value="STORE_BLR_002">STORE_BLR_002 — Bangalore</option>
+    <option value="STORE_MUM_001">STORE_MUM_001 — Mumbai</option>
+    <option value="STORE_DEL_003">STORE_DEL_003 — Delhi</option>
+  </select>
+  <span class="status live" id="liveBadge">● LIVE</span>
+
+  <div class="grid">
+    <div class="card"><div class="label">Unique Visitors</div><div class="value" id="visitors">—</div></div>
+    <div class="card"><div class="label">Conversion Rate</div><div class="value" id="conversion">—</div></div>
+    <div class="card"><div class="label">Queue Depth</div><div class="value" id="queue">—</div></div>
+    <div class="card"><div class="label">Abandonment Rate</div><div class="value" id="abandon">—</div></div>
+  </div>
+
+  <div class="card">
+    <div class="label">Active Anomalies</div>
+    <ul id="anomalies"><li>Loading…</li></ul>
+  </div>
+
+  <script>
+    const storeSelect = document.getElementById("storeSelect");
+    async function refresh() {
+      const storeId = storeSelect.value;
+      try {
+        const [metrics, anomalies] = await Promise.all([
+          fetch(`/stores/${storeId}/metrics`).then(r => r.json()),
+          fetch(`/stores/${storeId}/anomalies`).then(r => r.json()),
+        ]);
+        document.getElementById("visitors").textContent = metrics.unique_visitors;
+        document.getElementById("conversion").textContent = (metrics.conversion_rate * 100).toFixed(1) + "%";
+        document.getElementById("queue").textContent = metrics.current_queue_depth;
+        document.getElementById("abandon").textContent = (metrics.queue_abandonment_rate * 100).toFixed(1) + "%";
+        const list = document.getElementById("anomalies");
+        const items = anomalies.anomalies || [];
+        list.innerHTML = items.length
+          ? items.map(a => `<li><strong>${a.severity}</strong> ${a.anomaly_type}: ${a.message}</li>`).join("")
+          : "<li>No active anomalies</li>";
+      } catch (e) {
+        document.getElementById("liveBadge").textContent = "● OFFLINE";
+      }
+    }
+    storeSelect.addEventListener("change", refresh);
+    refresh();
+    setInterval(refresh, 3000);
+  </script>
+</body>
+</html>

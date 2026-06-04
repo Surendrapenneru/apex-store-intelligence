@@ -1,0 +1,50 @@
+{
+  "stores": {
+    "STORE_BLR_002": {
+      "name": "Bangalore Indiranagar",
+      "open_hours": "10:00-22:00",
+      "cameras": [
+        {
+          "camera_id": "CAM_ENTRY_01",
+          "type": "entry",
+          "zones": []
+        },
+        {
+          "camera_id": "CAM_FLOOR_01",
+          "type": "floor",
+          "zones": [
+            {
+              "zone_id": "SKINCARE",
+              "polygon": [[100, 200], [400, 200], [400, 500], [100, 500]]
+            },
+            {
+              "zone_id": "MOISTURISER",
+              "polygon": [[450, 200], [700, 200], [700, 500], [450, 500]]
+            }
+          ]
+        },
+        {
+          "camera_id": "CAM_BILLING_01",
+          "type": "billing",
+          "zones": [
+            {
+              "zone_id": "BILLING",
+              "polygon": [[200, 300], [800, 300], [800, 600], [200, 600]]
+            }
+          ]
+        }
+      ]
+    },
+    "STORE_MUM_001": {
+      "name": "Mumbai Bandra",
+      "open_hours": "10:00-22:00",
+      "cameras": [
+        {
+          "camera_id": "CAM_ENTRY_01",
+          "type": "entry",
+          "zones": []
+        }
+      ]
+    }
+  }
+}
